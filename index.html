@@ -131,6 +131,14 @@ html { scroll-behavior: smooth; }
 /* Text selection uses the palette: Olive Drab with Floral White in light, Bone with Smoky Black in dark. */
 ::selection { background: var(--sel); color: var(--sel-ink); text-shadow: none; }
 ::-moz-selection { background: var(--sel); color: var(--sel-ink); text-shadow: none; }
+/* Scrollbar in the palette: thin, with a rounded Olive Drab (light) or Bone (dark) thumb on the page background. */
+* { scrollbar-width: thin; scrollbar-color: var(--sel) var(--bg); }
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--sel); border-radius: 8px; border: 3px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -250,6 +258,14 @@ section { scroll-margin-top: 8px; }
 .sx { transform-origin: 50% 100%; will-change: transform, opacity; }
 /* Text in/out: slides up, softens and fades as it enters from below and leaves at the top. Driven by scroll in paint(). */
 .tx { will-change: translate, opacity, filter; }
+/* Cursor circle: a soft ring that trails the pointer, grows over links and buttons. Mouse and pen only. */
+.cur { position: fixed; left: 0; top: 0; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; border: 2px solid #fff; background: transparent; mix-blend-mode: difference; pointer-events: none; z-index: 9999; opacity: 0; transition: opacity .25s, width .28s cubic-bezier(.2, .8, .2, 1), height .28s cubic-bezier(.2, .8, .2, 1), margin .28s cubic-bezier(.2, .8, .2, 1), background-color .28s; will-change: transform; }
+.cur.on { opacity: 1; }
+@media (hover: none), (pointer: coarse) { .cur { display: none !important; } }
+.cur.big { width: 68px; height: 68px; margin: -34px 0 0 -34px; background: #fff; }
+.cur.down { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+.snd .off-line { display: none; }
+.snd.off .off-line { display: block; }
 /* Word motion: each word rises into place one after another as its block scrolls in, and settles back when it scrolls out. */
 .w { display: inline-block; transform-origin: 0 100%; will-change: transform, opacity; }
 /* Wordmark letters: a slow wave runs along the name, and a letter leans when the pointer or a finger passes over it. */
@@ -310,10 +326,15 @@ section { scroll-margin-top: 8px; }
 .sheet-backdrop {
   position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center;
   padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
-  background: rgba(17, 18, 13, 0.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  background: rgba(17, 18, 13, 0.62);
   animation: fade-bg .25s ease-out;
 }
 @media (min-width: 640px) { .sheet-backdrop { align-items: center; } }
+/* While Settings is open, pause the page's own motion and drop the dock's blur so the sheet opens smoothly. */
+.sheet-open .ch, .sheet-open .w, .sheet-open .tx, .sheet-open .sx { animation-play-state: paused; }
+.sheet-open .dock { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.sheet-open .cur { mix-blend-mode: normal; border-color: var(--ink); }
+.sheet-open .cur.big { background: var(--ink); }
 .sheet {
   width: 100%; max-width: 460px; max-height: min(88vh, 720px); overflow-y: auto; box-sizing: border-box;
   background: var(--bg); color: var(--ink); border-radius: 28px; padding: 22px 20px 20px;
@@ -397,6 +418,9 @@ section { scroll-margin-top: 8px; }
       <a href="#drive">Drive</a>
     </nav>
     <div class="nav-right">
+    <button class="snd" id="music-btn" type="button" aria-pressed="true" aria-label="Turn music off">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="off-line" d="M3 3l18 18"/></svg>
+    </button>
     <button class="snd" id="open-settings" type="button" aria-haspopup="dialog" aria-label="Open settings">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></svg>
     </button>
@@ -470,7 +494,7 @@ section { scroll-margin-top: 8px; }
     <section id="drive" class="wrap drive">
     <div class="tx">
       <h2 class="h2">Drive: editing properties and materials</h2>
-      <p class="drive-lead">[SHORT DESCRIPTION: what is in the folder and how to use it]</p>
+      <p class="drive-lead">My PNG materials for motion graphics and typography edits, kept in one Google Drive folder.</p>
     </div>
     <div class="sw">
       <h3 class="sw-title tx">Editing software I use</h3>
@@ -483,7 +507,7 @@ section { scroll-margin-top: 8px; }
     <div class="drive-list">
       <a class="drive-row sx" href="https://drive.google.com/drive/folders/1_iwcdkN6GfCLrsmF0vLNJHhq6MM71u8K?usp=drive_link" target="_blank" rel="noopener">
         <span class="drive-av" aria-hidden="true">P</span>
-        <span class="drive-body"><span class="drive-name">Properties</span><span class="drive-sub">Properties for edit projects</span></span>
+        <span class="drive-body"><span class="drive-name">Properties</span><span class="drive-sub">PNG materials for edit projects</span></span>
         <svg class="drive-go" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
       </a>
     </div>
@@ -543,6 +567,14 @@ section { scroll-margin-top: 8px; }
         <label class="set-name" for="set-volume">Volume</label>
         <input class="range" type="range" id="set-volume" min="0" max="100" step="5">
       </div>
+      <label class="set-row" for="set-music">
+        <span class="set-text"><span class="set-name">Music</span><span class="set-sub">Soft ambient background music</span></span>
+        <input class="switch" type="checkbox" role="switch" id="set-music">
+      </label>
+      <div class="set-row set-col">
+        <label class="set-name" for="set-music-vol">Music volume</label>
+        <input class="range" type="range" id="set-music-vol" min="0" max="100" step="5">
+      </div>
       <label class="set-row" for="set-haptic">
         <span class="set-text"><span class="set-name">Vibration</span><span class="set-sub">Short haptic feedback on supported devices</span></span>
         <input class="switch" type="checkbox" role="switch" id="set-haptic">
@@ -555,6 +587,10 @@ section { scroll-margin-top: 8px; }
           <label class="seg-opt"><input type="radio" name="theme" value="dark"><span>Dark</span></label>
         </div>
       </div>
+      <label class="set-row" for="set-cursor" id="row-cursor">
+        <span class="set-text"><span class="set-name">Cursor circle</span><span class="set-sub">A soft ring that follows the mouse pointer</span></span>
+        <input class="switch" type="checkbox" role="switch" id="set-cursor">
+      </label>
       <label class="set-row" for="set-motion">
         <span class="set-text"><span class="set-name">Reduce motion</span><span class="set-sub">Turn off the splash screen and scroll animations</span></span>
         <input class="switch" type="checkbox" role="switch" id="set-motion">
@@ -577,7 +613,7 @@ section { scroll-margin-top: 8px; }
   var lastIdx = -1;
 
   /* Suara dan getar. Suara dibuat langsung di browser, tanpa berkas audio. */
-  var DEFAULTS = { sound: true, haptic: true, volume: 0.8, theme: 'system', motion: 'normal' };
+  var DEFAULTS = { sound: true, haptic: true, volume: 0.8, theme: 'system', motion: 'normal', music: true, musicVolume: 0.4, cursor: true };
   var S = {};
   (function () {
     var saved = {};
@@ -640,6 +676,7 @@ section { scroll-margin-top: 8px; }
   }
   function applyMotion() { root.classList.toggle('rm', S.motion === 'less'); }
   var sheet = $('sheet'), openBtn = $('open-settings'), closeBtn = $('sheet-close');
+  var inMusic = $('set-music'), inMusicVol = $('set-music-vol'), inCursor = $('set-cursor');
   var inSound = $('set-sound'), inVol = $('set-volume'), inHaptic = $('set-haptic'), inMotion = $('set-motion');
   var themeRadios = Array.prototype.slice.call(document.querySelectorAll('input[name="theme"]'));
   function syncUI() {
@@ -648,17 +685,23 @@ section { scroll-margin-top: 8px; }
     inVol.disabled = !S.sound;
     inHaptic.checked = S.haptic;
     inMotion.checked = S.motion === 'less';
+    inMusic.checked = S.music;
+    inMusicVol.value = Math.round(S.musicVolume * 100);
+    inMusicVol.disabled = !S.music;
+    inCursor.checked = S.cursor;
     themeRadios.forEach(function (r) { r.checked = r.value === S.theme; });
   }
   var lastFocus = null;
   function openSheet() {
     lastFocus = document.activeElement;
     sheet.hidden = false;
+    root.classList.add('sheet-open');
     document.body.style.overflow = 'hidden';
     closeBtn.focus();
   }
   function closeSheet() {
     sheet.hidden = true;
+    root.classList.remove('sheet-open');
     document.body.style.overflow = '';
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
@@ -695,6 +738,19 @@ section { scroll-margin-top: 8px; }
     applyMotion();
     queue();
   });
+  inMusic.addEventListener('change', function () {
+    M.unlocked = true;
+    S.music = inMusic.checked;
+    save();
+    applyMusic();
+    syncUI();
+  });
+  inMusicVol.addEventListener('input', function () { S.musicVolume = inMusicVol.value / 100; save(); musicLevel(); });
+  inCursor.addEventListener('change', function () {
+    S.cursor = inCursor.checked;
+    save();
+    applyCursor();
+  });
   themeRadios.forEach(function (r) {
     r.addEventListener('change', function () {
       if (!r.checked) return;
@@ -711,11 +767,199 @@ section { scroll-margin-top: 8px; }
     applyTheme();
     applyMotion();
     syncUI();
+    applyMusic();
+    applyCursor();
     queue();
   });
   applyTheme();
   applyMotion();
   syncUI();
+
+  /* Music. Generated live in the browser, no audio file: a slow pad on four warm chords (Dmaj9, Bm9, Gmaj7, A6)
+     with a few soft bell notes on top, all through a long reverb. Browsers only allow sound after a tap or key press,
+     so it starts on the first interaction. */
+  var CHORDS = [[50, 57, 61, 64, 66], [47, 54, 57, 61, 62], [43, 50, 54, 59, 62], [45, 52, 54, 61, 64]];
+  var BELLS = [74, 76, 78, 81, 83, 86];
+  var CHORD_LEN = 9;
+  var M = { bus: null, dry: null, wet: null, master: null, timer: null, step: 0, running: false, unlocked: false };
+  function m2f(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+  function musicGraph() {
+    var a = audio();
+    if (!a) return null;
+    if (M.master) return a;
+    M.master = a.createGain();
+    M.master.gain.value = 0;
+    M.master.connect(a.destination);
+    var len = Math.floor(a.sampleRate * 2.6);
+    var buf = a.createBuffer(1, len, a.sampleRate);
+    for (var c = 0; c < 1; c++) {
+      var d = buf.getChannelData(c);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+    }
+    var rev = a.createConvolver();
+    rev.buffer = buf;
+    M.wet = a.createGain();
+    M.wet.gain.value = 0.75;
+    rev.connect(M.wet);
+    M.wet.connect(M.master);
+    M.dry = a.createGain();
+    M.dry.gain.value = 0.55;
+    M.dry.connect(M.master);
+    M.bus = a.createGain();
+    M.bus.connect(M.dry);
+    M.bus.connect(rev);
+    return a;
+  }
+  function voice(a, t, f, dur, peak, type, detune) {
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = type;
+    o.frequency.value = f;
+    o.detune.value = detune;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 3);
+    g.gain.setValueAtTime(peak, t + dur - 1);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur + 3);
+    o.connect(g);
+    g.connect(M.pad);
+    o.start(t);
+    o.stop(t + dur + 3.1);
+  }
+  function playChord(a, t, notes) {
+    if (!M.pad) {
+      M.pad = a.createBiquadFilter();
+      M.pad.type = 'lowpass';
+      M.pad.frequency.value = 1100;
+      M.pad.Q.value = 0.4;
+      M.pad.connect(M.bus);
+    }
+    notes.forEach(function (n, i) {
+      var f = m2f(n), peak = i === 0 ? 0.075 : 0.04;
+      voice(a, t, f, CHORD_LEN, peak, 'sine', -5);
+      if (i > 0) voice(a, t, f, CHORD_LEN, peak * 0.7, 'triangle', 6);
+    });
+  }
+  function playBell(a, t, n) {
+    var f = m2f(n);
+    [[1, 0.1], [2.01, 0.025]].forEach(function (p) {
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = 'sine';
+      o.frequency.value = f * p[0];
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(p[1], t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 4.2);
+      o.connect(g);
+      g.connect(M.bus);
+      o.start(t);
+      o.stop(t + 4.3);
+    });
+  }
+  function musicBar() {
+    var a = musicGraph();
+    if (!a) return;
+    var t = a.currentTime + 0.1;
+    playChord(a, t, CHORDS[M.step % CHORDS.length]);
+    var count = 3 + Math.floor(Math.random() * 2), last = -1;
+    for (var i = 0; i < count; i++) {
+      var k = Math.floor(Math.random() * BELLS.length);
+      if (k === last) k = (k + 2) % BELLS.length;
+      last = k;
+      playBell(a, t + 1.2 + i * (CHORD_LEN - 2) / count + Math.random() * 0.8, BELLS[k]);
+    }
+    M.step++;
+  }
+  function musicStart() {
+    if (M.running || !M.unlocked || !S.music || document.hidden) return;
+    var a = musicGraph();
+    if (!a) return;
+    M.running = true;
+    M.master.gain.cancelScheduledValues(a.currentTime);
+    M.master.gain.setTargetAtTime(S.musicVolume * 0.8, a.currentTime, 1.8);
+    musicBar();
+    M.timer = setInterval(musicBar, CHORD_LEN * 1000);
+  }
+  function musicStop() {
+    if (!M.running) return;
+    M.running = false;
+    clearInterval(M.timer);
+    if (M.master && AC) {
+      M.master.gain.cancelScheduledValues(AC.currentTime);
+      M.master.gain.setTargetAtTime(0, AC.currentTime, 0.5);
+    }
+  }
+  function musicLevel() {
+    if (M.master && AC && M.running) M.master.gain.setTargetAtTime(S.musicVolume * 0.8, AC.currentTime, 0.2);
+  }
+  function applyMusic() {
+    if (S.music) musicStart(); else musicStop();
+    var b = document.getElementById('music-btn');
+    if (b) {
+      b.classList.toggle('off', !S.music);
+      b.setAttribute('aria-pressed', S.music ? 'true' : 'false');
+      b.setAttribute('aria-label', S.music ? 'Turn music off' : 'Turn music on');
+    }
+  }
+  function firstTouch() {
+    document.removeEventListener('pointerdown', firstTouch, true);
+    document.removeEventListener('keydown', firstTouch, true);
+    M.unlocked = true;
+    if (S.music) musicStart();
+  }
+  document.addEventListener('pointerdown', firstTouch, true);
+  document.addEventListener('keydown', firstTouch, true);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (M.running) { musicStop(); M.resume = true; } }
+    else if (M.resume) { M.resume = false; if (S.music) musicStart(); }
+  });
+  var musicBtn = document.getElementById('music-btn');
+  musicBtn.addEventListener('click', function () {
+    M.unlocked = true;
+    S.music = !S.music;
+    save();
+    applyMusic();
+    syncUI();
+  });
+
+  /* Cursor circle */
+  var fine = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  var cur = document.createElement('div');
+  cur.className = 'cur';
+  cur.setAttribute('aria-hidden', 'true');
+  if (fine) document.body.appendChild(cur);
+  var cx = 0, cy = 0, tx = 0, ty = 0, seenPointer = false, curRaf = 0;
+  function applyCursor() {
+    var on = fine && S.cursor;
+    cur.style.display = on ? '' : 'none';
+    if (!on) cur.classList.remove('on');
+    var row = document.getElementById('row-cursor');
+    if (row) row.hidden = !fine;
+  }
+  function curStep() {
+    curRaf = 0;
+    var k = isReduced() ? 1 : 0.2;
+    cx += (tx - cx) * k;
+    cy += (ty - cy) * k;
+    cur.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
+    if (Math.abs(tx - cx) > 0.1 || Math.abs(ty - cy) > 0.1) curRaf = window.requestAnimationFrame(curStep);
+  }
+  document.addEventListener('pointermove', function (e) {
+    if (!fine || !S.cursor || e.pointerType !== 'mouse') return;
+    tx = e.clientX;
+    ty = e.clientY;
+    if (!seenPointer) { seenPointer = true; cx = tx; cy = ty; }
+    cur.classList.add('on');
+    var hit = e.target && e.target.closest ? e.target.closest('a, button, label, input, .tile, .drive-row') : null;
+    cur.classList.toggle('big', !!hit);
+    if (!curRaf) curRaf = window.requestAnimationFrame(curStep);
+  }, { passive: true });
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') cur.classList.add('down');
+    else cur.classList.remove('on');
+  }, true);
+  document.addEventListener('pointerup', function () { cur.classList.remove('down'); }, true);
+  document.documentElement.addEventListener('mouseleave', function () { cur.classList.remove('on'); });
+  document.documentElement.addEventListener('mouseenter', function () { if (seenPointer && fine && S.cursor) cur.classList.add('on'); });
+  applyMusic();
+  applyCursor();
 
   /* Splash screen: tahan animasi hero sampai splash hampir selesai */
   if (!isReduced()) {
